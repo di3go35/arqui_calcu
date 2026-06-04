@@ -38,7 +38,27 @@
     }
   }
 
-  const Binario = { bigIntABits, rango, validarRango };
+  // Complemento booleano: invierte cada bit de la cadena.
+  function complementoBooleano(bits) {
+    let r = '';
+    for (const c of bits) r += (c === '0' ? '1' : '0');
+    return r;
+  }
+
+  // Suma 1 a una cadena de bits (módulo 2^n). Devuelve la cadena resultante.
+  function sumarUno(bits) {
+    const arr = bits.split('');
+    let i = arr.length - 1;
+    let acarreo = 1;
+    while (i >= 0 && acarreo === 1) {
+      if (arr[i] === '0') { arr[i] = '1'; acarreo = 0; }
+      else { arr[i] = '0'; acarreo = 1; }
+      i--;
+    }
+    return arr.join('');
+  }
+
+  const Binario = { bigIntABits, rango, validarRango, complementoBooleano, sumarUno };
 
   global.Nucleo = global.Nucleo || {};
   global.Nucleo.Binario = Binario;

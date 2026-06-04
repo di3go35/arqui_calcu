@@ -37,3 +37,19 @@ test('rango complemento-1 de 5 bits es [-15, 15]', () => {
 test('validarRango lanza si el número se sale', () => {
   assert.throws(() => Binario.validarRango(200n, 'complemento-2', 8));
 });
+
+test('complementoBooleano invierte cada bit', () => {
+  assert.strictEqual(Binario.complementoBooleano('00010010'), '11101101');
+});
+
+test('sumarUno suma 1 sin acarreo', () => {
+  assert.strictEqual(Binario.sumarUno('11101101'), '11101110');
+});
+
+test('sumarUno propaga el acarreo', () => {
+  assert.strictEqual(Binario.sumarUno('00000111'), '00001000');
+});
+
+test('sumarUno con desbordamiento da todo ceros', () => {
+  assert.strictEqual(Binario.sumarUno('11111111'), '00000000');
+});
