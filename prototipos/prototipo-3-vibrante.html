@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Prototipo 3 · Educativo Vibrante</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;600;700;800&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#fef6ff; --panel:#ffffff; --ink:#2a1a3e; --dim:#9a86b4;
+    --p1:#7c3aed; --p2:#ec4899; --p3:#06b6d4; --p4:#f59e0b; --ok:#16a34a;
+    --line:#f0e6fb; --mono:"Space Mono",monospace;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;min-height:100vh;color:var(--ink);font-family:"Baloo 2",cursive;
+    background:
+      radial-gradient(700px 400px at 90% 0%, #ffe3f3, transparent 60%),
+      radial-gradient(600px 400px at 0% 100%, #e0f7ff, transparent 60%),
+      var(--bg);background-attachment:fixed}
+  .wrap{display:grid;grid-template-columns:236px 1fr;gap:30px;max-width:1080px;margin:0 auto;padding:30px 26px}
+  .side{position:sticky;top:30px;height:max-content;background:var(--panel);border:2px solid var(--line);
+    border-radius:24px;padding:20px 16px;box-shadow:0 14px 30px -16px rgba(124,58,237,.35)}
+  .brand{font-weight:800;font-size:22px;color:var(--p1);line-height:1}
+  .brand em{color:var(--p2);font-style:normal}
+  .brand span{display:block;font-size:11px;color:var(--dim);font-weight:600;margin-top:4px}
+  .nav{margin-top:20px;display:flex;flex-direction:column;gap:4px}
+  .nav .g{font-size:11px;color:var(--dim);text-transform:uppercase;letter-spacing:1px;margin:14px 8px 4px;font-weight:700}
+  .nav a{font-size:14px;font-weight:600;color:#6b5b86;text-decoration:none;padding:9px 12px;border-radius:13px}
+  .nav a.on{color:#fff;background:linear-gradient(120deg,var(--p1),var(--p2));box-shadow:0 8px 18px -8px var(--p2)}
+  .nav a:hover:not(.on){background:#f7f0ff}
+  .head{display:flex;align-items:center;gap:12px;margin-bottom:2px}
+  .head h1{font-size:30px;margin:0;font-weight:800;color:var(--p1)}
+  .chip{font-size:12px;font-weight:700;color:#fff;background:var(--p3);padding:4px 12px;border-radius:999px}
+  .sub{color:var(--dim);font-size:15px;font-weight:500;margin:0 0 20px}
+  .card{background:var(--panel);border:2px solid var(--line);border-radius:26px;padding:26px;
+    box-shadow:0 20px 44px -22px rgba(124,58,237,.4)}
+  .inputs{display:flex;gap:14px;flex-wrap:wrap}
+  .field{flex:1;min-width:118px}
+  .field label{display:block;font-size:13px;color:var(--dim);font-weight:700;margin-bottom:6px}
+  .field input{width:100%;background:#faf5ff;border:2px solid var(--line);border-radius:14px;padding:10px 13px;
+    font-family:var(--mono);font-size:15px;color:var(--ink);font-weight:700}
+  .field input:focus{outline:none;border-color:var(--p1)}
+  .cycle-h{display:flex;align-items:center;justify-content:space-between;margin:26px 0 14px}
+  .cycle-h .t{font-weight:700;font-size:16px;color:var(--p1)}
+  .progress{display:flex;gap:8px}
+  .dot{width:11px;height:11px;border-radius:50%;background:#eaddfa;transition:.3s}
+  .dot.done{background:var(--p2)}
+  .dot.now{background:var(--p1);transform:scale(1.35);box-shadow:0 0 0 5px #f0e2ff}
+  .reg{display:grid;grid-template-columns:48px 1fr;align-items:center;gap:14px;margin:13px 0}
+  .reg .name{font-family:var(--mono);font-weight:700;font-size:16px}
+  .reg.rA .name{color:var(--p1)} .reg.rQ .name{color:var(--p3)} .reg.rQm .name{color:var(--p4)}
+  .bits{display:flex;gap:9px}
+  .bit{width:44px;height:50px;display:grid;place-items:center;font-family:var(--mono);font-weight:700;font-size:20px;
+    background:#f7f1ff;border:2px solid var(--line);border-radius:14px;color:#c5b6df;
+    transition:transform .35s cubic-bezier(.2,.8,.2,1),background .3s,color .3s}
+  .bit.one{color:var(--ink);background:#fff}
+  .bit.changed{color:#fff;border-color:transparent;transform:translateY(-3px);
+    background:linear-gradient(135deg,var(--p2),var(--p4));box-shadow:0 12px 22px -8px var(--p2)}
+  .bit.slide{animation:pop .42s cubic-bezier(.2,.9,.3,1.4)}
+  @keyframes pop{0%{transform:scale(.6) rotate(-8deg);opacity:0}100%{transform:scale(1) rotate(0);opacity:1}}
+  .opbar{margin-top:18px;font-size:15px;font-weight:600;color:#5b4a73;background:#faf5ff;border:2px dashed var(--line);
+    border-radius:16px;padding:13px 16px}
+  .opbar b{color:var(--p1);font-family:var(--mono)}
+  .controls{display:flex;align-items:center;gap:10px;margin-top:22px}
+  .btn{font-family:"Baloo 2";font-weight:700;border:2px solid var(--line);background:#fff;border-radius:14px;
+    color:var(--ink);padding:10px 17px;cursor:pointer;font-size:14px;transition:.2s}
+  .btn:hover{border-color:var(--p1);color:var(--p1)}
+  .btn:disabled{opacity:.4;cursor:default}
+  .btn.primary{background:linear-gradient(120deg,var(--p1),var(--p2));border:none;color:#fff;
+    box-shadow:0 12px 24px -10px var(--p2)}
+  .spacer{flex:1}
+  .result{margin-top:22px;border-top:2px solid var(--line);padding-top:18px;display:flex;align-items:center;gap:14px}
+  .result .lbl{font-size:13px;color:var(--dim);font-weight:700;text-transform:uppercase}
+  .result .val{font-family:var(--mono);font-size:22px;color:var(--ok);font-weight:700}
+  .tag{position:fixed;bottom:16px;right:18px;font-size:11px;font-weight:700;color:#fff;
+    background:linear-gradient(120deg,var(--p1),var(--p2));padding:7px 14px;border-radius:999px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <aside class="side">
+    <div class="brand">Arqui<em>Calc</em><span>✦ Stallings Cap. 9</span></div>
+    <nav class="nav">
+      <div class="g">Enteros</div>
+      <a href="#">Representación</a>
+      <a href="#" class="on">Aritmética</a>
+      <a href="#">› Booth</a>
+      <div class="g">Flotante</div>
+      <a href="#">IEEE 754</a>
+    </nav>
+  </aside>
+  <main>
+    <div class="head"><h1>Multiplicación · Booth</h1><span class="chip">complemento a 2</span></div>
+    <p class="sub">Multiplicación con signo mediante el algoritmo de Booth — registros A, Q, Q₋₁.</p>
+    <section class="card">
+      <div class="inputs">
+        <div class="field"><label>Multiplicando</label><input value="-3"></div>
+        <div class="field"><label>Multiplicador</label><input value="4"></div>
+        <div class="field"><label>Bits (n)</label><input value="5"></div>
+      </div>
+
+      <div class="cycle-h">
+        <div class="t" id="cyTitle">Ciclo 0 de 5 · valores iniciales</div>
+        <div class="progress" id="prog"></div>
+      </div>
+
+      <div class="reg rA"><div class="name">A</div><div class="bits" id="regA"></div></div>
+      <div class="reg rQ"><div class="name">Q</div><div class="bits" id="regQ"></div></div>
+      <div class="reg rQm"><div class="name">Q₋₁</div><div class="bits" id="regQm"></div></div>
+
+      <div class="opbar" id="op">¡Empecemos! <b>A = 0</b>, Q₋₁ = 0. Pulsa <b>siguiente</b> ▶</div>
+
+      <div class="controls">
+        <button class="btn" id="prev">◀ Anterior</button>
+        <button class="btn primary" id="play">▶ Reproducir</button>
+        <button class="btn" id="next">Siguiente ▶</button>
+        <div class="spacer"></div>
+        <button class="btn" id="reset">↺ Reiniciar</button>
+      </div>
+
+      <div class="result"><span class="lbl">Producto (A·Q)</span><span class="val" id="res">— —</span></div>
+    </section>
+  </main>
+</div>
+<div class="tag">PROTOTIPO 3 · EDUCATIVO VIBRANTE</div>
+
+<script>
+const steps=[
+ {c:"Ciclo 0 de 5 · valores iniciales",A:"00000",Q:"00100",Qm:"0",op:"¡Empecemos! <b>A = 0</b>, Q₋₁ = 0."},
+ {c:"Ciclo 1 de 5",A:"00000",Q:"00010",Qm:"0",op:"Q₀Q₋₁ = <b>00</b> → solo desplazamiento aritmético a la derecha."},
+ {c:"Ciclo 2 de 5",A:"00000",Q:"00001",Qm:"0",op:"Q₀Q₋₁ = <b>00</b> → desplazamiento aritmético."},
+ {c:"Ciclo 3 de 5",A:"00001",Q:"10000",Qm:"1",op:"Q₀Q₋₁ = <b>10</b> → <b>A = A − M</b>, luego desplazamiento."},
+ {c:"Ciclo 4 de 5",A:"11111",Q:"01000",Qm:"0",op:"Q₀Q₋₁ = <b>01</b> → <b>A = A + M</b>, luego desplazamiento."},
+ {c:"Ciclo 5 de 5",A:"11111",Q:"10100",Qm:"0",op:"Q₀Q₋₁ = <b>00</b> → desplazamiento. <b>¡Listo!</b>"},
+];
+let i=0,playing=null,prevState=null;
+const $=id=>document.getElementById(id);
+function bits(host,str,old){host.innerHTML="";[...str].forEach((b,k)=>{
+  const d=document.createElement("div");d.className="bit "+(b==="1"?"one":"zero");
+  if(old&&old[k]!==b)d.classList.add("changed");
+  if(old&&old!==str)d.classList.add("slide");
+  d.textContent=b;host.appendChild(d);});}
+function prog(){const p=$("prog");p.innerHTML="";for(let k=0;k<steps.length;k++){const d=document.createElement("div");
+  d.className="dot"+(k<i?" done":"")+(k===i?" now":"");p.appendChild(d);}}
+function render(){const s=steps[i],old=prevState;
+  $("cyTitle").textContent=s.c;
+  bits($("regA"),s.A,old&&old.A);bits($("regQ"),s.Q,old&&old.Q);bits($("regQm"),s.Qm,old&&old.Qm);
+  $("op").innerHTML=s.op;prog();
+  $("res").innerHTML=(i===steps.length-1)?'1111110100 = -12 🎉':"— —";
+  $("prev").disabled=i===0;$("next").disabled=i===steps.length-1;}
+function go(n){prevState=steps[i];i=Math.max(0,Math.min(steps.length-1,n));render();}
+$("next").onclick=()=>go(i+1);$("prev").onclick=()=>go(i-1);
+$("reset").onclick=()=>{stop();prevState=null;i=0;render();};
+function stop(){if(playing){clearInterval(playing);playing=null;$("play").textContent="▶ Reproducir";}}
+$("play").onclick=()=>{if(playing){stop();return;}if(i===steps.length-1)go(0);$("play").textContent="⏸ Pausa";
+  playing=setInterval(()=>{if(i>=steps.length-1){stop();return;}go(i+1);},900);};
+render();
+</script>
+</body>
+</html>
