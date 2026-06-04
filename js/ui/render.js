@@ -90,7 +90,104 @@
     return cont;
   }
 
-  const Render = { el, tablaPasos, bloqueResultado, tablaRegistros, bloqueResultadoTabla };
+  // ¿Las columnas son de tipo "registros por ciclo" (tienen la columna 'ciclo')?
+  function esRegistro(columnas) {
+    return columnas.some(c => c.clave === 'ciclo');
+  }
+
+  // Reproductor interactivo: recorre las filas ciclo por ciclo, dibujando cada
+  // registro como celdas de bits y resaltando los bits que cambian. Controles:
+  // anterior / reproducir / siguiente / reiniciar, con barra de progreso.
+  function reproductorRegistros(columnas, filas) {
+    const registros = columnas.filter(c => c.clave !== 'ciclo' && c.clave !== 'op');
+    const cont = el('div', 'reproductor');
+
+    const head = el('div', 'rep-head');
+    const titulo = el('div', 'rep-ciclo');
+    const prog = el('div', 'rep-prog');
+    head.appendChild(titulo);
+    head.appendChild(prog);
+    cont.appendChild(head);
+
+    const hosts = {};
+    registros.forEach(rg => {
+      const row = el('div', 'rep-reg');
+      row.appendChild(el('div', 'rep-name', rg.titulo));
+      const bitsHost = el('div', 'rep-bits');
+      hosts[rg.clave] = bitsHost;
+      row.appendChild(bitsHost);
+      cont.appendChild(row);
+    });
+
+    const opBar = el('div', 'rep-op');
+    cont.appendChild(opBar);
+
+    const ctr = el('div', 'rep-controls');
+    const bPrev = el('button', 'btn secundario rep-btn', '◀ Anterior');
+    const bPlay = el('button', 'btn rep-btn rep-play', '▶ Reproducir');
+    const bNext = el('button', 'btn secundario rep-btn', 'Siguiente ▶');
+    const sep = el('div', 'rep-spacer');
+    const bReset = el('button', 'btn secundario rep-btn', '↺ Reiniciar');
+    [bPrev, bPlay, bNext, sep, bReset].forEach(x => ctr.appendChild(x));
+    cont.appendChild(ctr);
+
+    let i = 0, prev = null, timer = null;
+
+    function pintarBits(host, str, old) {
+      host.innerHTML = '';
+      const s = String(str);
+      const o = old !== null && old !== undefined ? String(old) : null;
+      [...s].forEach((b, k) => {
+        const d = el('div', 'rep-bit ' + (b === '1' ? 'uno' : 'cero'));
+        if (o && o !== s && o[k] !== b) d.classList.add('cambio');
+        if (o && o !== s) d.classList.add('desliza');
+        d.textContent = b;
+        host.appendChild(d);
+      });
+    }
+
+    function pintarProg() {
+      prog.innerHTML = '';
+      for (let k = 0; k < filas.length; k++) {
+        prog.appendChild(el('div', 'rep-dot' + (k < i ? ' hecho' : '') + (k === i ? ' ahora' : '')));
+      }
+    }
+
+    function render() {
+      const f = filas[i], old = prev;
+      const etiquetaCiclo = f.ciclo !== undefined ? f.ciclo : i;
+      titulo.textContent = 'Ciclo ' + etiquetaCiclo + '  ·  paso ' + (i + 1) + ' / ' + filas.length;
+      registros.forEach(rg => pintarBits(hosts[rg.clave], f[rg.clave], old ? old[rg.clave] : null));
+      opBar.textContent = f.op || '';
+      pintarProg();
+      bPrev.disabled = i === 0;
+      bNext.disabled = i === filas.length - 1;
+    }
+
+    function go(n) { prev = filas[i]; i = Math.max(0, Math.min(filas.length - 1, n)); render(); }
+    function stop() { if (timer) { clearInterval(timer); timer = null; bPlay.textContent = '▶ Reproducir'; } }
+
+    bNext.addEventListener('click', () => go(i + 1));
+    bPrev.addEventListener('click', () => go(i - 1));
+    bReset.addEventListener('click', () => { stop(); prev = null; i = 0; render(); });
+    bPlay.addEventListener('click', () => {
+      if (timer) { stop(); return; }
+      if (i === filas.length - 1) { prev = null; i = 0; render(); }
+      bPlay.textContent = '⏸ Pausar';
+      timer = setInterval(() => { if (i >= filas.length - 1) { stop(); return; } go(i + 1); }, 900);
+    });
+
+    render();
+    return cont;
+  }
+
+  // Devuelve el procedimiento adecuado: reproductor interactivo si las filas son
+  // de registros por ciclo, o una tabla estática si son pasos {descripcion, valor}.
+  function procedimiento(columnas, filas) {
+    return esRegistro(columnas) ? reproductorRegistros(columnas, filas) : tablaRegistros(columnas, filas);
+  }
+
+  const Render = { el, tablaPasos, bloqueResultado, tablaRegistros, bloqueResultadoTabla, reproductorRegistros, procedimiento };
   global.UI = global.UI || {};
   global.UI.Render = Render;
 })(typeof self !== 'undefined' ? self : this);
