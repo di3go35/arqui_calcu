@@ -53,3 +53,33 @@ test('sumarUno propaga el acarreo', () => {
 test('sumarUno con desbordamiento da todo ceros', () => {
   assert.strictEqual(Binario.sumarUno('11111111'), '00000000');
 });
+
+test('sinSigno de 18 en 8 bits', () => {
+  assert.strictEqual(Binario.sinSigno(18n, 8), '00010010');
+});
+
+test('signoMagnitud de +18 en 8 bits', () => {
+  assert.strictEqual(Binario.signoMagnitud(18n, 8), '00010010');
+});
+
+test('signoMagnitud de -18 en 8 bits', () => {
+  assert.strictEqual(Binario.signoMagnitud(-18n, 8), '10010010');
+});
+
+test('complementoA1 de -18 en 8 bits', () => {
+  // +18 = 00010010 -> invertir = 11101101
+  assert.strictEqual(Binario.complementoA1(-18n, 8), '11101101');
+});
+
+test('complementoA2 de +18 en 8 bits (Stallings)', () => {
+  assert.strictEqual(Binario.complementoA2(18n, 8), '00010010');
+});
+
+test('complementoA2 de -18 en 8 bits (Stallings)', () => {
+  // 00010010 -> invertir 11101101 -> +1 = 11101110
+  assert.strictEqual(Binario.complementoA2(-18n, 8), '11101110');
+});
+
+test('complementoA2 de -128 en 8 bits (caso límite)', () => {
+  assert.strictEqual(Binario.complementoA2(-128n, 8), '10000000');
+});

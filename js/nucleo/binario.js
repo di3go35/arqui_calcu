@@ -58,7 +58,42 @@
     return arr.join('');
   }
 
-  const Binario = { bigIntABits, rango, validarRango, complementoBooleano, sumarUno };
+  // Valor absoluto de un BigInt.
+  function abs(v) { return v < 0n ? -v : v; }
+
+  // Representación sin signo de un decimal no negativo en n bits.
+  function sinSigno(valor, n) {
+    validarRango(valor, 'sin-signo', n);
+    return bigIntABits(valor, n);
+  }
+
+  // Signo-magnitud: 1 bit de signo + magnitud en (n-1) bits.
+  function signoMagnitud(valor, n) {
+    validarRango(valor, 'signo-magnitud', n);
+    const signo = valor < 0n ? '1' : '0';
+    return signo + bigIntABits(abs(valor), n - 1);
+  }
+
+  // Complemento a 1: positivos como magnitud en n bits (bit de signo 0);
+  // negativos = complemento booleano del patrón positivo.
+  function complementoA1(valor, n) {
+    validarRango(valor, 'complemento-1', n);
+    const positivo = bigIntABits(abs(valor), n);
+    return valor >= 0n ? positivo : complementoBooleano(positivo);
+  }
+
+  // Complemento a 2: positivos como magnitud en n bits;
+  // negativos = complemento booleano + sumar 1.
+  function complementoA2(valor, n) {
+    validarRango(valor, 'complemento-2', n);
+    const magnitud = bigIntABits(abs(valor), n);
+    return valor >= 0n ? magnitud : sumarUno(complementoBooleano(magnitud));
+  }
+
+  const Binario = {
+    bigIntABits, rango, validarRango, complementoBooleano, sumarUno,
+    sinSigno, signoMagnitud, complementoA1, complementoA2
+  };
 
   global.Nucleo = global.Nucleo || {};
   global.Nucleo.Binario = Binario;
