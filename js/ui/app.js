@@ -4,6 +4,8 @@
   const Conv = global.Nucleo.Conversiones;
   const Binario = global.Nucleo.Binario;
   const R = global.UI.Render;
+  const Arit = global.Nucleo.Aritmetica;
+  const Div = global.Nucleo.Division;
 
   // Definición del menú. Cada operación tiene un id y una función que pinta su panel.
   const MENU = [
@@ -14,6 +16,17 @@
         { id: 'signo-magnitud', nombre: 'Signo-magnitud', pintar: () => pintarARepresentacion('signo-magnitud', 'Signo-magnitud') },
         { id: 'complemento-1', nombre: 'Complemento a 1', pintar: () => pintarARepresentacion('complemento-1', 'Complemento a 1') },
         { id: 'complemento-2', nombre: 'Complemento a 2', pintar: () => pintarARepresentacion('complemento-2', 'Complemento a 2') }
+      ]
+    },
+    {
+      titulo: 'Aritmética de enteros',
+      operaciones: [
+        { id: 'suma', nombre: 'Suma (C2)', pintar: () => pintarSumaResta('suma', 'Suma en complemento a 2') },
+        { id: 'resta', nombre: 'Resta (C2)', pintar: () => pintarSumaResta('resta', 'Resta en complemento a 2') },
+        { id: 'mult-sin', nombre: 'Multiplicación sin signo', pintar: pintarMultSinSigno },
+        { id: 'booth', nombre: 'Multiplicación con signo (Booth)', pintar: pintarBooth },
+        { id: 'div-sin', nombre: 'División sin signo', pintar: pintarDivSinSigno },
+        { id: 'div-con', nombre: 'División con signo (C2)', pintar: pintarDivConSigno }
       ]
     }
   ];
@@ -114,6 +127,156 @@
     });
 
     p.appendChild(card);
+  }
+
+  // Helper: crea un campo de texto con etiqueta y valor inicial.
+  function campoTexto(card, etiqueta, valorInicial, tipo) {
+    const campo = R.el('div', 'campo');
+    campo.appendChild(R.el('label', null, etiqueta));
+    const input = R.el('input');
+    input.type = tipo || 'text';
+    input.value = valorInicial;
+    campo.appendChild(input);
+    card.appendChild(campo);
+    return input;
+  }
+
+  // ---- Suma / Resta en C2 ----
+  function pintarSumaResta(operacion, titulo) {
+    const p = limpiarPanel();
+    const card = R.el('div', 'card');
+    card.appendChild(R.el('h2', null, titulo));
+    const inA = campoTexto(card, operacion === 'resta' ? 'Minuendo A' : 'Operando A', '4');
+    const inB = campoTexto(card, operacion === 'resta' ? 'Sustraendo B' : 'Operando B', '7');
+    const inBits = campoTexto(card, 'Número de bits (n)', '4', 'number');
+    const infoRango = R.el('div', 'rango-info');
+    card.appendChild(infoRango);
+    function actualizarRango() {
+      try {
+        const n = parseInt(inBits.value, 10);
+        const r = Binario.rango('complemento-2', n);
+        infoRango.textContent = 'Rango válido (C2): [' + r.min + ', ' + r.max + ']';
+      } catch (e) { infoRango.textContent = ''; }
+    }
+    inBits.addEventListener('input', actualizarRango);
+    actualizarRango();
+    const btn = R.el('button', 'btn', 'Calcular');
+    card.appendChild(btn);
+    const salida = R.el('div');
+    card.appendChild(salida);
+    btn.addEventListener('click', () => {
+      while (salida.firstChild) salida.removeChild(salida.firstChild);
+      try {
+        const a = BigInt(inA.value.trim());
+        const b = BigInt(inB.value.trim());
+        const n = parseInt(inBits.value, 10);
+        const r = (operacion === 'suma') ? Arit.suma(a, b, n) : Arit.resta(a, b, n);
+        const texto = r.binario + ' = ' + r.resultado + (r.overflow ? '  ⚠ DESBORDAMIENTO' : '');
+        salida.appendChild(R.bloqueResultado(texto, r.pasos));
+      } catch (e) {
+        salida.appendChild(R.el('div', 'error', e.message));
+      }
+    });
+    p.appendChild(card);
+  }
+
+  // Helper para pantallas de multiplicación/división con tabla de registros.
+  function pintarConRegistros(titulo, etiquetaA, valA, etiquetaB, valB, valBits, calcular, columnas) {
+    const p = limpiarPanel();
+    const card = R.el('div', 'card');
+    card.appendChild(R.el('h2', null, titulo));
+    const inA = campoTexto(card, etiquetaA, valA);
+    const inB = campoTexto(card, etiquetaB, valB);
+    const inBits = campoTexto(card, 'Número de bits (n)', valBits, 'number');
+    const btn = R.el('button', 'btn', 'Calcular');
+    card.appendChild(btn);
+    const salida = R.el('div');
+    card.appendChild(salida);
+    btn.addEventListener('click', () => {
+      while (salida.firstChild) salida.removeChild(salida.firstChild);
+      try {
+        const a = BigInt(inA.value.trim());
+        const b = BigInt(inB.value.trim());
+        const n = parseInt(inBits.value, 10);
+        const r = calcular(a, b, n);
+        const tabla = R.tablaRegistros(columnas, r.pasos);
+        salida.appendChild(R.bloqueResultadoTabla(r.texto, tabla));
+        if (r.pasosExtra) {
+          salida.appendChild(R.el('div', 'rango-info', r.tituloExtra || ''));
+          salida.appendChild(R.tablaRegistros(r.columnasExtra, r.pasosExtra));
+        }
+      } catch (e) {
+        salida.appendChild(R.el('div', 'error', e.message));
+      }
+    });
+    p.appendChild(card);
+  }
+
+  function pintarMultSinSigno() {
+    pintarConRegistros(
+      'Multiplicación sin signo', 'Multiplicando', '11', 'Multiplicador', '13', '4',
+      (a, b, n) => {
+        const r = Arit.multiplicacionSinSigno(a, b, n);
+        r.texto = r.binario + ' = ' + r.resultado;
+        return r;
+      },
+      [
+        { clave: 'ciclo', titulo: 'Ciclo' }, { clave: 'C', titulo: 'C' },
+        { clave: 'A', titulo: 'A' }, { clave: 'Q', titulo: 'Q' },
+        { clave: 'M', titulo: 'M' }, { clave: 'op', titulo: 'Operación' }
+      ]
+    );
+  }
+
+  function pintarBooth() {
+    pintarConRegistros(
+      'Multiplicación con signo — Booth', 'Multiplicando', '-3', 'Multiplicador', '4', '5',
+      (a, b, n) => {
+        const r = Arit.booth(a, b, n);
+        r.texto = r.binario + ' = ' + r.resultado;
+        return r;
+      },
+      [
+        { clave: 'ciclo', titulo: 'Ciclo' }, { clave: 'A', titulo: 'A' },
+        { clave: 'Q', titulo: 'Q' }, { clave: 'Qm1', titulo: 'Q-1' },
+        { clave: 'M', titulo: 'M' }, { clave: 'op', titulo: 'Operación' }
+      ]
+    );
+  }
+
+  function pintarDivSinSigno() {
+    pintarConRegistros(
+      'División sin signo', 'Dividendo', '147', 'Divisor', '11', '8',
+      (a, b, n) => {
+        const r = Div.divisionSinSigno(a, b, n);
+        r.texto = 'Cociente: ' + r.cociente + ' (' + r.resultado + ')  ·  Resto: ' + r.resto + ' (' + r.restoValor + ')';
+        return r;
+      },
+      [
+        { clave: 'ciclo', titulo: 'Ciclo' }, { clave: 'A', titulo: 'A' },
+        { clave: 'Q', titulo: 'Q' }, { clave: 'M', titulo: 'M' },
+        { clave: 'op', titulo: 'Operación' }
+      ]
+    );
+  }
+
+  function pintarDivConSigno() {
+    pintarConRegistros(
+      'División con signo (C2)', 'Dividendo', '-7', 'Divisor', '3', '5',
+      (a, b, n) => {
+        const r = Div.divisionConSigno(a, b, n);
+        r.texto = 'Cociente: ' + r.cocienteValor + '  ·  Resto: ' + r.restoValor;
+        r.pasosExtra = r.pasosMagnitud;
+        r.tituloExtra = 'División de magnitudes (registros A, Q, M):';
+        r.columnasExtra = [
+          { clave: 'ciclo', titulo: 'Ciclo' }, { clave: 'A', titulo: 'A' },
+          { clave: 'Q', titulo: 'Q' }, { clave: 'M', titulo: 'M' },
+          { clave: 'op', titulo: 'Operación' }
+        ];
+        return r;
+      },
+      [{ clave: 'descripcion', titulo: 'Paso' }, { clave: 'valor', titulo: 'Valor' }]
+    );
   }
 
   // ---- Construcción del menú lateral ----
