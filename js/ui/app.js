@@ -6,6 +6,7 @@
   const R = global.UI.Render;
   const Arit = global.Nucleo.Aritmetica;
   const Div = global.Nucleo.Division;
+  const Flot = global.Nucleo.Flotante;
 
   // Definición del menú. Cada operación tiene un id y una función que pinta su panel.
   const MENU = [
@@ -27,6 +28,16 @@
         { id: 'booth', nombre: 'Multiplicación con signo (Booth)', pintar: pintarBooth },
         { id: 'div-sin', nombre: 'División sin signo', pintar: pintarDivSinSigno },
         { id: 'div-con', nombre: 'División con signo (C2)', pintar: pintarDivConSigno }
+      ]
+    },
+    {
+      titulo: 'Coma flotante',
+      operaciones: [
+        { id: 'ieee', nombre: 'Conversión IEEE 754', pintar: pintarConversionFloat },
+        { id: 'fsuma', nombre: 'Suma', pintar: () => pintarOperacionFloat('suma', 'Suma en coma flotante') },
+        { id: 'fresta', nombre: 'Resta', pintar: () => pintarOperacionFloat('resta', 'Resta en coma flotante') },
+        { id: 'fmult', nombre: 'Multiplicación', pintar: () => pintarOperacionFloat('mult', 'Multiplicación en coma flotante') },
+        { id: 'fdiv', nombre: 'División', pintar: () => pintarOperacionFloat('div', 'División en coma flotante') }
       ]
     }
   ];
@@ -277,6 +288,68 @@
       },
       [{ clave: 'descripcion', titulo: 'Paso' }, { clave: 'valor', titulo: 'Valor' }]
     );
+  }
+
+  // Helper: añade un selector de precisión (simple/doble) a una card. Devuelve el <select>.
+  function selectorPrecision(card) {
+    const campo = R.el('div', 'campo');
+    campo.appendChild(R.el('label', null, 'Precisión'));
+    const sel = R.el('select');
+    const o1 = R.el('option', null, 'Simple (32 bits)'); o1.value = 'simple';
+    const o2 = R.el('option', null, 'Doble (64 bits)'); o2.value = 'doble';
+    sel.appendChild(o1); sel.appendChild(o2);
+    campo.appendChild(sel);
+    card.appendChild(campo);
+    return sel;
+  }
+
+  // ---- Conversión IEEE 754 ----
+  function pintarConversionFloat() {
+    const p = limpiarPanel();
+    const card = R.el('div', 'card');
+    card.appendChild(R.el('h2', null, 'Conversión IEEE 754'));
+    const inNum = campoTexto(card, 'Número decimal (ej. -118.625)', '-118.625');
+    const sel = selectorPrecision(card);
+    const btn = R.el('button', 'btn', 'Convertir');
+    card.appendChild(btn);
+    const salida = R.el('div');
+    card.appendChild(salida);
+    btn.addEventListener('click', () => {
+      while (salida.firstChild) salida.removeChild(salida.firstChild);
+      try {
+        const r = Flot.aIEEE754(inNum.value.trim(), sel.value);
+        const texto = r.signo + ' | ' + r.exp + ' | ' + r.mantisa + '   =   ' + r.valor;
+        salida.appendChild(R.bloqueResultado(texto, r.pasos));
+      } catch (e) {
+        salida.appendChild(R.el('div', 'error', e.message));
+      }
+    });
+    p.appendChild(card);
+  }
+
+  // ---- Operaciones en coma flotante ----
+  function pintarOperacionFloat(operacion, titulo) {
+    const p = limpiarPanel();
+    const card = R.el('div', 'card');
+    card.appendChild(R.el('h2', null, titulo));
+    const inA = campoTexto(card, 'Operando A', '0.5');
+    const inB = campoTexto(card, 'Operando B', '0.25');
+    const sel = selectorPrecision(card);
+    const btn = R.el('button', 'btn', 'Calcular');
+    card.appendChild(btn);
+    const salida = R.el('div');
+    card.appendChild(salida);
+    btn.addEventListener('click', () => {
+      while (salida.firstChild) salida.removeChild(salida.firstChild);
+      try {
+        const r = Flot.operar(inA.value.trim(), inB.value.trim(), operacion, sel.value);
+        const texto = 'Resultado: ' + r.valor + '   ·   patrón: ' + r.patron;
+        salida.appendChild(R.bloqueResultado(texto, r.pasos));
+      } catch (e) {
+        salida.appendChild(R.el('div', 'error', e.message));
+      }
+    });
+    p.appendChild(card);
   }
 
   // ---- Construcción del menú lateral ----
