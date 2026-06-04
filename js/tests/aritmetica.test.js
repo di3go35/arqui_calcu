@@ -46,3 +46,23 @@ test('multiplicacionSinSigno oracle 13 x 9 en 8 bits', () => {
   const r = Arit.multiplicacionSinSigno(13n, 9n, 8);
   assert.strictEqual(r.resultado, 117n);
 });
+
+test('booth 3 x 4 en 5 bits = 12', () => {
+  assert.strictEqual(Arit.booth(3n, 4n, 5).resultado, 12n);
+});
+
+test('booth -3 x 4 en 5 bits = -12', () => {
+  assert.strictEqual(Arit.booth(-3n, 4n, 5).resultado, -12n);
+});
+
+test('booth 3 x -4 en 5 bits = -12', () => {
+  assert.strictEqual(Arit.booth(3n, -4n, 5).resultado, -12n);
+});
+
+test('booth -3 x -4 en 5 bits = 12', () => {
+  assert.strictEqual(Arit.booth(-3n, -4n, 5).resultado, 12n);
+});
+
+test('booth 7 x 7 en 5 bits = 49', () => {
+  assert.strictEqual(Arit.booth(7n, 7n, 5).resultado, 49n);
+});

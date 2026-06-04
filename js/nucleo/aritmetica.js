@@ -92,7 +92,43 @@
     return { binario: producto, resultado: BigInt('0b' + producto), pasos };
   }
 
-  const Aritmetica = { sumarBinario, valorC2, suma, resta, multiplicacionSinSigno };
+  // Multiplicación con signo en C2 — Algoritmo de Booth (registros A, Q, Q-1).
+  function booth(mcando, mtor, n) {
+    Binario.validarRango(mcando, 'complemento-2', n);
+    Binario.validarRango(mtor, 'complemento-2', n);
+    const M = Binario.complementoA2(mcando, n);
+    const negM = Binario.sumarUno(Binario.complementoBooleano(M)); // -M en C2
+    let A = '0'.repeat(n);
+    let Q = Binario.complementoA2(mtor, n);
+    let Qm1 = '0';
+    const pasos = [{ ciclo: 'Inicial', A, Q, Qm1, M, op: 'A = 0, Q-1 = 0' }];
+
+    for (let i = 1; i <= n; i++) {
+      const Q0 = Q[Q.length - 1];
+      if (Q0 === '1' && Qm1 === '0') {
+        A = sumarBinario(A, negM).suma;
+        pasos.push({ ciclo: i, A, Q, Qm1, M, op: 'Q0Q-1 = 10: A = A - M' });
+      } else if (Q0 === '0' && Qm1 === '1') {
+        A = sumarBinario(A, M).suma;
+        pasos.push({ ciclo: i, A, Q, Qm1, M, op: 'Q0Q-1 = 01: A = A + M' });
+      } else {
+        pasos.push({ ciclo: i, A, Q, Qm1, M, op: 'Q0Q-1 = ' + Q0 + Qm1 + ': sin operación' });
+      }
+      // Desplazamiento ARITMÉTICO a la derecha de A, Q, Q-1 (se conserva el signo de A).
+      const sig = A[0];
+      const S = A + Q + Qm1;          // 2n + 1 bits
+      const Sp = sig + S.slice(0, -1);
+      A = Sp.slice(0, n);
+      Q = Sp.slice(n, 2 * n);
+      Qm1 = Sp.slice(2 * n);
+      pasos.push({ ciclo: i, A, Q, Qm1, M, op: 'Desplazamiento aritmético a la derecha' });
+    }
+
+    const producto = A + Q;
+    return { binario: producto, resultado: valorC2(producto), pasos };
+  }
+
+  const Aritmetica = { sumarBinario, valorC2, suma, resta, multiplicacionSinSigno, booth };
 
   global.Nucleo = global.Nucleo || {};
   global.Nucleo.Aritmetica = Aritmetica;
