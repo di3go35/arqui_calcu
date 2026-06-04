@@ -50,7 +50,47 @@
     return cont;
   }
 
-  const Render = { el, tablaPasos, bloqueResultado };
+  // Tabla genérica de registros. columnas: [{clave, titulo}]. filas: [{clave: valor, ...}].
+  function tablaRegistros(columnas, filas) {
+    const tabla = el('table', 'pasos');
+    const thead = el('thead');
+    const trh = el('tr');
+    columnas.forEach(c => trh.appendChild(el('th', null, c.titulo)));
+    thead.appendChild(trh);
+    tabla.appendChild(thead);
+    const tbody = el('tbody');
+    filas.forEach(f => {
+      const tr = el('tr');
+      columnas.forEach(c => {
+        const v = f[c.clave] !== undefined && f[c.clave] !== null ? String(f[c.clave]) : '';
+        tr.appendChild(el('td', null, v));
+      });
+      tbody.appendChild(tr);
+    });
+    tabla.appendChild(tbody);
+    return tabla;
+  }
+
+  // Bloque de resultado + botón que despliega una tabla ya construida.
+  function bloqueResultadoTabla(textoResultado, tabla) {
+    const cont = el('div');
+    cont.appendChild(el('div', 'resultado', textoResultado));
+    if (tabla) {
+      const btn = el('button', 'btn secundario', 'Ver procedimiento');
+      tabla.classList.add('oculto');
+      btn.addEventListener('click', () => {
+        tabla.classList.toggle('oculto');
+        btn.textContent = tabla.classList.contains('oculto') ? 'Ver procedimiento' : 'Ocultar procedimiento';
+      });
+      const contBtn = el('div');
+      contBtn.appendChild(btn);
+      cont.appendChild(contBtn);
+      cont.appendChild(tabla);
+    }
+    return cont;
+  }
+
+  const Render = { el, tablaPasos, bloqueResultado, tablaRegistros, bloqueResultadoTabla };
   global.UI = global.UI || {};
   global.UI.Render = Render;
 })(typeof self !== 'undefined' ? self : this);
