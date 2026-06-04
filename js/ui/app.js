@@ -210,12 +210,15 @@
         const b = BigInt(inB.value.trim());
         const n = parseInt(inBits.value, 10);
         const r = calcular(a, b, n);
-        const tabla = R.tablaRegistros(columnas, r.pasos);
-        salida.appendChild(R.bloqueResultadoTabla(r.texto, tabla));
+        let contenido = R.procedimiento(columnas, r.pasos);
         if (r.pasosExtra) {
-          salida.appendChild(R.el('div', 'rango-info', r.tituloExtra || ''));
-          salida.appendChild(R.tablaRegistros(r.columnasExtra, r.pasosExtra));
+          const wrap = R.el('div');
+          wrap.appendChild(contenido);
+          wrap.appendChild(R.el('div', 'rango-info', r.tituloExtra || ''));
+          wrap.appendChild(R.procedimiento(r.columnasExtra, r.pasosExtra));
+          contenido = wrap;
         }
+        salida.appendChild(R.bloqueResultadoTabla(r.texto, contenido));
       } catch (e) {
         salida.appendChild(R.el('div', 'error', e.message));
       }

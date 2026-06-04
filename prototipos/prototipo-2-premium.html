@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Prototipo 2 · Limpio Premium</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600&family=Manrope:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#f6f4ef; --panel:#fffdfa; --ink:#1c1a17; --dim:#8a857c;
+    --accent:#c2410c; --accent2:#ea580c; --soft:#fbe9dd; --line:#ece7df;
+    --ok:#0f766e; --mono:"JetBrains Mono",monospace;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:
+      radial-gradient(1100px 600px at 85% -5%, #fdeee3, transparent 55%),
+      var(--bg);
+    color:var(--ink);font-family:"Manrope",sans-serif;min-height:100vh;background-attachment:fixed}
+  .wrap{display:grid;grid-template-columns:240px 1fr;gap:34px;max-width:1080px;margin:0 auto;padding:34px 28px}
+  .side{position:sticky;top:34px;height:max-content}
+  .brand{font-family:"Fraunces";font-size:23px;font-weight:600;letter-spacing:-.5px}
+  .brand i{color:var(--accent);font-style:normal}
+  .brand span{display:block;font-family:"Manrope";font-size:11px;color:var(--dim);letter-spacing:2px;text-transform:uppercase;margin-top:4px}
+  .nav{margin-top:26px;display:flex;flex-direction:column;gap:3px}
+  .nav .g{font-size:11px;color:var(--dim);letter-spacing:1.5px;text-transform:uppercase;margin:16px 10px 6px;font-weight:600}
+  .nav a{font-size:14px;color:#5f5a51;text-decoration:none;padding:9px 12px;border-radius:11px}
+  .nav a.on{color:var(--accent);background:var(--soft);font-weight:600}
+  .nav a:hover{background:#f1ece4}
+  .head{display:flex;align-items:baseline;gap:13px;margin-bottom:3px}
+  .head h1{font-family:"Fraunces";font-weight:600;font-size:30px;margin:0;letter-spacing:-.5px}
+  .chip{font-size:12px;color:var(--accent);background:var(--soft);padding:4px 11px;border-radius:999px;font-weight:600}
+  .sub{color:var(--dim);font-size:14px;margin:2px 0 22px}
+  .card{background:var(--panel);border:1px solid var(--line);border-radius:22px;padding:28px;
+    box-shadow:0 1px 2px rgba(60,40,20,.04),0 22px 50px -28px rgba(120,70,30,.25)}
+  .inputs{display:flex;gap:16px;flex-wrap:wrap}
+  .field{flex:1;min-width:120px}
+  .field label{display:block;font-size:12px;color:var(--dim);margin-bottom:7px;font-weight:600}
+  .field input{width:100%;background:#faf7f2;border:1px solid var(--line);border-radius:12px;padding:11px 13px;
+    font-family:var(--mono);font-size:15px;color:var(--ink)}
+  .field input:focus{outline:none;border-color:var(--accent2);box-shadow:0 0 0 4px #fbe2d2}
+  .cycle-h{display:flex;align-items:center;justify-content:space-between;margin:28px 0 16px}
+  .cycle-h .t{font-weight:700;font-size:14px;color:var(--ink)}
+  .cycle-h .t small{color:var(--dim);font-weight:500}
+  .progress{display:flex;gap:8px;align-items:center}
+  .dot{width:8px;height:8px;border-radius:50%;background:#e6ded3;transition:.3s}
+  .dot.done{background:var(--accent2)}
+  .dot.now{background:var(--accent);transform:scale(1.4);box-shadow:0 0 0 4px #fbe2d2}
+  .reg{display:grid;grid-template-columns:50px 1fr;align-items:center;gap:16px;margin:13px 0}
+  .reg .name{font-family:var(--mono);font-weight:700;color:var(--dim);font-size:15px}
+  .bits{display:flex;gap:9px}
+  .bit{width:44px;height:50px;display:grid;place-items:center;font-family:var(--mono);font-weight:700;font-size:20px;
+    background:#faf7f2;border:1px solid var(--line);border-radius:12px;color:#b8b0a4;
+    transition:transform .35s cubic-bezier(.2,.8,.2,1),background .3s,color .3s,box-shadow .3s,border-color .3s}
+  .bit.one{color:var(--ink);background:#fff}
+  .bit.changed{background:linear-gradient(160deg,var(--accent2),var(--accent));color:#fff;border-color:transparent;
+    box-shadow:0 10px 22px -8px rgba(194,65,12,.5)}
+  .bit.slide{animation:slide .42s ease}
+  @keyframes slide{0%{transform:translateY(-10px) scale(.9);opacity:.2}100%{transform:translateY(0) scale(1);opacity:1}}
+  .opbar{margin-top:20px;font-size:14px;color:#4a453d;background:#faf6f0;border:1px solid var(--line);
+    border-left:3px solid var(--accent);border-radius:12px;padding:13px 16px}
+  .opbar b{color:var(--accent);font-family:var(--mono);font-weight:700}
+  .controls{display:flex;align-items:center;gap:11px;margin-top:24px}
+  .btn{font-family:"Manrope";font-weight:600;border:1px solid var(--line);background:#fff;border-radius:12px;
+    color:var(--ink);padding:11px 17px;cursor:pointer;font-size:14px;transition:.2s}
+  .btn:hover{border-color:var(--accent2);color:var(--accent)}
+  .btn:disabled{opacity:.4;cursor:default}
+  .btn.primary{background:linear-gradient(120deg,var(--accent2),var(--accent));border:none;color:#fff;
+    box-shadow:0 12px 26px -10px rgba(194,65,12,.55)}
+  .spacer{flex:1}
+  .result{margin-top:24px;border-top:1px solid var(--line);padding-top:20px;display:flex;align-items:baseline;gap:14px}
+  .result .lbl{font-size:12px;color:var(--dim);text-transform:uppercase;letter-spacing:1px;font-weight:600}
+  .result .val{font-family:var(--mono);font-size:22px;color:var(--ok);font-weight:700}
+  .tag{position:fixed;bottom:16px;right:18px;font-size:11px;color:var(--dim);background:var(--panel);
+    border:1px solid var(--line);padding:7px 13px;border-radius:999px;font-weight:600;letter-spacing:.5px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <aside class="side">
+    <div class="brand">Arqui<i>.</i>calc<span>Stallings · Cap. 9</span></div>
+    <nav class="nav">
+      <div class="g">Enteros</div>
+      <a href="#">Representación</a>
+      <a href="#" class="on">Aritmética</a>
+      <a href="#">› Booth</a>
+      <div class="g">Flotante</div>
+      <a href="#">IEEE 754</a>
+    </nav>
+  </aside>
+  <main>
+    <div class="head"><h1>Multiplicación · Booth</h1><span class="chip">complemento a 2</span></div>
+    <p class="sub">Multiplicación con signo mediante el algoritmo de Booth — registros A, Q, Q₋₁.</p>
+    <section class="card">
+      <div class="inputs">
+        <div class="field"><label>Multiplicando</label><input value="-3"></div>
+        <div class="field"><label>Multiplicador</label><input value="4"></div>
+        <div class="field"><label>Bits (n)</label><input value="5"></div>
+      </div>
+
+      <div class="cycle-h">
+        <div class="t" id="cyTitle">Valores iniciales <small>· ciclo 0 de 5</small></div>
+        <div class="progress" id="prog"></div>
+      </div>
+
+      <div class="reg"><div class="name">A</div><div class="bits" id="regA"></div></div>
+      <div class="reg"><div class="name">Q</div><div class="bits" id="regQ"></div></div>
+      <div class="reg"><div class="name">Q₋₁</div><div class="bits" id="regQm"></div></div>
+
+      <div class="opbar" id="op">Inicial: <b>A = 0</b>, Q₋₁ = 0. Pulsa <b>siguiente</b> para avanzar.</div>
+
+      <div class="controls">
+        <button class="btn" id="prev">◀ Anterior</button>
+        <button class="btn primary" id="play">▶ Reproducir</button>
+        <button class="btn" id="next">Siguiente ▶</button>
+        <div class="spacer"></div>
+        <button class="btn" id="reset">↺ Reiniciar</button>
+      </div>
+
+      <div class="result"><span class="lbl">Producto (A·Q)</span><span class="val" id="res">— —</span></div>
+    </section>
+  </main>
+</div>
+<div class="tag">PROTOTIPO 2 · LIMPIO PREMIUM</div>
+
+<script>
+const steps=[
+ {c:"Valores iniciales",n:"ciclo 0 de 5",A:"00000",Q:"00100",Qm:"0",op:"Inicial: <b>A = 0</b>, Q₋₁ = 0."},
+ {c:"Desplazamiento",n:"ciclo 1 de 5",A:"00000",Q:"00010",Qm:"0",op:"Q₀Q₋₁ = <b>00</b> → solo desplazamiento aritmético a la derecha."},
+ {c:"Desplazamiento",n:"ciclo 2 de 5",A:"00000",Q:"00001",Qm:"0",op:"Q₀Q₋₁ = <b>00</b> → desplazamiento aritmético."},
+ {c:"Resta y desplazamiento",n:"ciclo 3 de 5",A:"00001",Q:"10000",Qm:"1",op:"Q₀Q₋₁ = <b>10</b> → <b>A = A − M</b>, luego desplazamiento."},
+ {c:"Suma y desplazamiento",n:"ciclo 4 de 5",A:"11111",Q:"01000",Qm:"0",op:"Q₀Q₋₁ = <b>01</b> → <b>A = A + M</b>, luego desplazamiento."},
+ {c:"Desplazamiento final",n:"ciclo 5 de 5",A:"11111",Q:"10100",Qm:"0",op:"Q₀Q₋₁ = <b>00</b> → desplazamiento. <b>Fin del algoritmo.</b>"},
+];
+let i=0,playing=null,prevState=null;
+const $=id=>document.getElementById(id);
+function bits(host,str,old){host.innerHTML="";[...str].forEach((b,k)=>{
+  const d=document.createElement("div");d.className="bit "+(b==="1"?"one":"zero");
+  if(old&&old[k]!==b)d.classList.add("changed");
+  if(old&&old!==str)d.classList.add("slide");
+  d.textContent=b;host.appendChild(d);});}
+function prog(){const p=$("prog");p.innerHTML="";for(let k=0;k<steps.length;k++){const d=document.createElement("div");
+  d.className="dot"+(k<i?" done":"")+(k===i?" now":"");p.appendChild(d);}}
+function render(){const s=steps[i],old=prevState;
+  $("cyTitle").innerHTML=s.c+' <small>· '+s.n+'</small>';
+  bits($("regA"),s.A,old&&old.A);bits($("regQ"),s.Q,old&&old.Q);bits($("regQm"),s.Qm,old&&old.Qm);
+  $("op").innerHTML=s.op;prog();
+  $("res").innerHTML=(i===steps.length-1)?'1111110100 = -12':"— —";
+  $("prev").disabled=i===0;$("next").disabled=i===steps.length-1;}
+function go(n){prevState=steps[i];i=Math.max(0,Math.min(steps.length-1,n));render();}
+$("next").onclick=()=>go(i+1);$("prev").onclick=()=>go(i-1);
+$("reset").onclick=()=>{stop();prevState=null;i=0;render();};
+function stop(){if(playing){clearInterval(playing);playing=null;$("play").textContent="▶ Reproducir";}}
+$("play").onclick=()=>{if(playing){stop();return;}if(i===steps.length-1)go(0);$("play").textContent="⏸ Pausa";
+  playing=setInterval(()=>{if(i>=steps.length-1){stop();return;}go(i+1);},900);};
+render();
+</script>
+</body>
+</html>
