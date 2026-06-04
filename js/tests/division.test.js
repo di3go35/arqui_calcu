@@ -23,3 +23,31 @@ test('divisionSinSigno 200 / 7 en 8 bits = 28 resto 4', () => {
 test('divisionSinSigno por cero lanza error', () => {
   assert.throws(() => Div.divisionSinSigno(5n, 0n, 4));
 });
+
+test('divisionConSigno 7 / 3 en 5 bits = 2 resto 1', () => {
+  const r = Div.divisionConSigno(7n, 3n, 5);
+  assert.strictEqual(r.cocienteValor, 2n);
+  assert.strictEqual(r.restoValor, 1n);
+});
+
+test('divisionConSigno -7 / 3 en 5 bits = -2 resto -1', () => {
+  const r = Div.divisionConSigno(-7n, 3n, 5);
+  assert.strictEqual(r.cocienteValor, -2n);
+  assert.strictEqual(r.restoValor, -1n);
+});
+
+test('divisionConSigno 7 / -3 en 5 bits = -2 resto 1', () => {
+  const r = Div.divisionConSigno(7n, -3n, 5);
+  assert.strictEqual(r.cocienteValor, -2n);
+  assert.strictEqual(r.restoValor, 1n);
+});
+
+test('divisionConSigno -7 / -3 en 5 bits = 2 resto -1', () => {
+  const r = Div.divisionConSigno(-7n, -3n, 5);
+  assert.strictEqual(r.cocienteValor, 2n);
+  assert.strictEqual(r.restoValor, -1n);
+});
+
+test('divisionConSigno por cero lanza error', () => {
+  assert.throws(() => Div.divisionConSigno(7n, 0n, 5));
+});

@@ -48,7 +48,44 @@
     };
   }
 
-  const Division = { divisionSinSigno };
+  // División con signo en C2: dividir magnitudes y ajustar signos (método de Stallings).
+  function divisionConSigno(dividendoDec, divisorDec, n) {
+    Binario.validarRango(dividendoDec, 'complemento-2', n);
+    Binario.validarRango(divisorDec, 'complemento-2', n);
+    if (divisorDec === 0n) throw new Error('División por cero');
+
+    const signoNegativo = (dividendoDec < 0n) !== (divisorDec < 0n);
+    const absD = dividendoDec < 0n ? -dividendoDec : dividendoDec;
+    const absV = divisorDec < 0n ? -divisorDec : divisorDec;
+
+    const mag = divisionSinSigno(absD, absV, n);
+    const cocienteMag = BigInt('0b' + mag.cociente);
+    const cocienteValor = signoNegativo ? -cocienteMag : cocienteMag;
+    const restoValor = dividendoDec < 0n ? -mag.restoValor : mag.restoValor;
+
+    let cocienteBits;
+    try { cocienteBits = Binario.complementoA2(cocienteValor, n); }
+    catch (e) { cocienteBits = '(no cabe en ' + n + ' bits)'; }
+
+    const pasos = [
+      { descripcion: 'Signo del cociente (signos distintos → negativo)', valor: signoNegativo ? 'negativo' : 'positivo' },
+      { descripcion: 'Dividir magnitudes |' + dividendoDec + '| / |' + divisorDec + '|', valor: absD + ' / ' + absV },
+      { descripcion: 'Cociente de magnitudes', valor: cocienteMag.toString() },
+      { descripcion: 'Resto de magnitudes', valor: mag.restoValor.toString() },
+      { descripcion: 'Aplicar signo al cociente', valor: cocienteValor.toString() },
+      { descripcion: 'Resto toma el signo del dividendo', valor: restoValor.toString() }
+    ];
+
+    return {
+      cociente: cocienteBits,
+      cocienteValor,
+      restoValor,
+      pasosMagnitud: mag.pasos,
+      pasos
+    };
+  }
+
+  const Division = { divisionSinSigno, divisionConSigno };
 
   global.Nucleo = global.Nucleo || {};
   global.Nucleo.Division = Division;
