@@ -61,7 +61,38 @@
     return { binario: res, resultado: valorC2(res), overflow, pasos };
   }
 
-  const Aritmetica = { sumarBinario, valorC2, suma, resta };
+  // Multiplicación de enteros sin signo (sumas y desplazamientos, registros C, A, Q).
+  function multiplicacionSinSigno(mcando, mtor, n) {
+    Binario.validarRango(mcando, 'sin-signo', n);
+    Binario.validarRango(mtor, 'sin-signo', n);
+    const M = Binario.sinSigno(mcando, n);
+    let A = '0'.repeat(n);
+    let Q = Binario.sinSigno(mtor, n);
+    let C = '0';
+    const pasos = [{ ciclo: 'Inicial', C, A, Q, M, op: 'C = 0, A = 0' }];
+
+    for (let i = 1; i <= n; i++) {
+      if (Q[Q.length - 1] === '1') {
+        const { suma: nuevoA, acarreo } = sumarBinario(A, M);
+        A = nuevoA; C = String(acarreo);
+        pasos.push({ ciclo: i, C, A, Q, M, op: 'Q0 = 1: A = A + M' });
+      } else {
+        pasos.push({ ciclo: i, C, A, Q, M, op: 'Q0 = 0: sin suma' });
+      }
+      // Desplazamiento a la derecha de C, A, Q (entra 0 por la izquierda; Q0 se pierde).
+      const S = C + A + Q;            // 2n + 1 bits
+      const Sp = '0' + S.slice(0, -1);
+      C = Sp[0];
+      A = Sp.slice(1, n + 1);
+      Q = Sp.slice(n + 1);
+      pasos.push({ ciclo: i, C, A, Q, M, op: 'Desplazamiento a la derecha' });
+    }
+
+    const producto = A + Q;
+    return { binario: producto, resultado: BigInt('0b' + producto), pasos };
+  }
+
+  const Aritmetica = { sumarBinario, valorC2, suma, resta, multiplicacionSinSigno };
 
   global.Nucleo = global.Nucleo || {};
   global.Nucleo.Aritmetica = Aritmetica;

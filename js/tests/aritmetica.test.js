@@ -30,3 +30,19 @@ test('suma -7 + 5 en 4 bits da -2 sin overflow', () => {
   assert.strictEqual(r.resultado, -2n);
   assert.strictEqual(r.overflow, false);
 });
+
+test('multiplicacionSinSigno 11 x 13 en 4 bits = 143 (10001111) (Stallings)', () => {
+  const r = Arit.multiplicacionSinSigno(11n, 13n, 4);
+  assert.strictEqual(r.binario, '10001111');
+  assert.strictEqual(r.resultado, 143n);
+});
+
+test('multiplicacionSinSigno 0 x 7 en 4 bits = 0', () => {
+  const r = Arit.multiplicacionSinSigno(0n, 7n, 4);
+  assert.strictEqual(r.resultado, 0n);
+});
+
+test('multiplicacionSinSigno oracle 13 x 9 en 8 bits', () => {
+  const r = Arit.multiplicacionSinSigno(13n, 9n, 8);
+  assert.strictEqual(r.resultado, 117n);
+});
