@@ -33,3 +33,32 @@ test('aIEEE754 de 1.0 doble', () => {
 test('aIEEE754 rechaza un número inválido', () => {
   assert.throws(() => F.aIEEE754('abc', 'simple'));
 });
+
+test('operar suma 0.5 + 0.25 = 0.75 (simple)', () => {
+  const r = F.operar('0.5', '0.25', 'suma', 'simple');
+  assert.strictEqual(r.valor, 0.75);
+  assert.strictEqual(r.resultadoInfo.exp, '01111110');
+});
+
+test('operar resta 1 - 0.25 = 0.75 (simple)', () => {
+  assert.strictEqual(F.operar('1', '0.25', 'resta', 'simple').valor, 0.75);
+});
+
+test('operar mult 1.5 × 2 = 3 (simple)', () => {
+  assert.strictEqual(F.operar('1.5', '2', 'mult', 'simple').valor, 3);
+});
+
+test('operar div 1 ÷ 2 = 0.5 (simple)', () => {
+  assert.strictEqual(F.operar('1', '2', 'div', 'simple').valor, 0.5);
+});
+
+test('operar mult en doble 0.1 × 10 ≈ 1', () => {
+  const r = F.operar('0.1', '10', 'mult', 'doble');
+  assert.ok(Math.abs(r.valor - 1) < 1e-9);
+});
+
+test('operar devuelve pasos y patrón del resultado', () => {
+  const r = F.operar('0.5', '0.25', 'suma', 'simple');
+  assert.ok(Array.isArray(r.pasos));
+  assert.strictEqual(r.patron.length, 32);
+});

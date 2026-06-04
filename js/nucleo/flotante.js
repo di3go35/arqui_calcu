@@ -63,7 +63,51 @@
     };
   }
 
-  const Flotante = { aIEEE754 };
+  // Operación en coma flotante. operacion: 'suma' | 'resta' | 'mult' | 'div'.
+  function operar(aStr, bStr, operacion, precision) {
+    const bits = precision === 'doble' ? 64 : 32;
+    let a = Number(aStr), b = Number(bStr);
+    if (Number.isNaN(a) || Number.isNaN(b)) throw new Error('Número inválido');
+    if (bits === 32) { a = Math.fround(a); b = Math.fround(b); }
+
+    let res, simbolo;
+    switch (operacion) {
+      case 'suma': res = a + b; simbolo = '+'; break;
+      case 'resta': res = a - b; simbolo = '−'; break;
+      case 'mult': res = a * b; simbolo = '×'; break;
+      case 'div': res = a / b; simbolo = '÷'; break;
+      default: throw new Error('Operación desconocida: ' + operacion);
+    }
+    if (bits === 32) res = Math.fround(res);
+
+    const infoA = aIEEE754(String(a), precision);
+    const infoB = aIEEE754(String(b), precision);
+    const infoR = aIEEE754(String(res), precision);
+    const expA = parseInt(infoA.exp, 2) - infoA.sesgo;
+    const expB = parseInt(infoB.exp, 2) - infoB.sesgo;
+
+    const pasos = [
+      { descripcion: 'Operando A = ' + a, valor: infoA.signo + ' | ' + infoA.exp + ' | ' + infoA.mantisa },
+      { descripcion: 'Operando B = ' + b, valor: infoB.signo + ' | ' + infoB.exp + ' | ' + infoB.mantisa }
+    ];
+    if (operacion === 'suma' || operacion === 'resta') {
+      const d = Math.abs(expA - expB);
+      pasos.push({ descripcion: 'Alinear exponentes (A=' + expA + ', B=' + expB + ')', valor: 'desplazar la mantisa menor ' + d + ' bit(s) a la derecha' });
+      pasos.push({ descripcion: 'Operar significandos (' + simbolo + ') y normalizar', valor: '' });
+    } else if (operacion === 'mult') {
+      pasos.push({ descripcion: 'Sumar exponentes y restar el sesgo', valor: expA + ' + ' + expB + ' = ' + (expA + expB) });
+      pasos.push({ descripcion: 'Multiplicar significandos (signo = XOR de signos)', valor: '' });
+    } else {
+      pasos.push({ descripcion: 'Restar exponentes y sumar el sesgo', valor: expA + ' − ' + expB + ' = ' + (expA - expB) });
+      pasos.push({ descripcion: 'Dividir significandos (signo = XOR de signos)', valor: '' });
+    }
+    pasos.push({ descripcion: 'Resultado normalizado y redondeado', valor: infoR.signo + ' | ' + infoR.exp + ' | ' + infoR.mantisa });
+    pasos.push({ descripcion: 'Patrón IEEE 754 del resultado', valor: infoR.patron });
+
+    return { patron: infoR.patron, valor: res, simbolo, operandoA: infoA, operandoB: infoB, resultadoInfo: infoR, pasos };
+  }
+
+  const Flotante = { aIEEE754, operar };
 
   global.Nucleo = global.Nucleo || {};
   global.Nucleo.Flotante = Flotante;
