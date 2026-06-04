@@ -16,5 +16,5 @@ node --test js/tests/*.test.js
 
 ## Estado por fases
 - [x] Fase 1: Representación de enteros (decimal↔binario, signo-magnitud, C1, C2)
-- [ ] Fase 2: Aritmética de enteros (suma, resta, multiplicación, división)
+- [x] Fase 2: Aritmética de enteros (suma, resta, multiplicación sin signo, Booth, división sin/con signo)
 - [ ] Fase 3: Coma flotante (IEEE 754 y operaciones)
