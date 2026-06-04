@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Calculadora de Arquitectura de Computadores</title>
+  <link rel="stylesheet" href="css/estilos.css" />
+</head>
+<body>
+  <div class="app">
+    <aside class="sidebar">
+      <h1 class="logo">Arquitectura<span>· Stallings</span></h1>
+      <nav id="menu"></nav>
+      <button id="toggle-tema" class="toggle-tema">🌙 Tema</button>
+    </aside>
+    <main class="contenido">
+      <div id="panel"></div>
+    </main>
+  </div>
+
+  <!-- Núcleo (lógica pura) -->
+  <script src="js/nucleo/binario.js"></script>
+  <script src="js/nucleo/conversiones.js"></script>
+  <!-- Interfaz -->
+  <script src="js/ui/render.js"></script>
+  <script src="js/ui/app.js"></script>
+</body>
+</html>
